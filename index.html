@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIIP Level 1 - Lesson 16 Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Kantumruy Pro', sans-serif; background-color: #f5f7fb; }
+        .korean { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; }
+        .glass-card { background: rgba(255, 255, 255, 0.98); border-radius: 1.5rem; box-shadow: 0 8px 32px rgba(0,0,0,0.05); }
+        .choice-btn { transition: all 0.2s ease; border: 2px solid #edf2f7; }
+        .choice-btn:hover:not(:disabled) { border-color: #4299e1; background-color: #ebf8ff; }
+        .choice-btn.correct { background-color: #c6f6d5; border-color: #48bb78; color: #22543d; }
+        .choice-btn.wrong { background-color: #fed7d7; border-color: #f56565; color: #742a2a; }
+        .power-up:disabled { opacity: 0.5; cursor: not-allowed; filter: grayscale(1); }
+        .animate-pop { animation: pop 0.4s ease-out; }
+        @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+
+    <div id="app" class="max-w-3xl mx-auto">
+        <!-- Start Screen -->
+        <div id="start-screen" class="text-center py-16">
+            <div class="mb-6 inline-block p-4 bg-red-100 rounded-full">
+                <i class="fas fa-hand-holding-medical text-5xl text-red-500"></i>
+            </div>
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-2">KIIP Level 1 Mock Test</h1>
+            <h2 class="text-xl md:text-2xl font-semibold mb-8 korean text-red-600">16과 배가 아파서 병원에 가요</h2>
+            <div class="glass-card p-8 mb-8">
+                <p class="text-gray-600 mb-6">វិញ្ញាសាសាកល្បងមេរៀនទី ១៦ (៣០ សំណួរ)<br><span class="text-sm italic">ផ្តោតលើ៖ រាងកាយ, ជំងឺ, និងមន្ទីរពេទ្យ</span></p>
+                <div class="space-y-4 mb-8">
+                    <button onclick="quizManager.start()" class="w-full bg-blue-600 text-white py-4 rounded-2xl font-bold text-xl hover:bg-blue-700 shadow-lg transition-all flex items-center justify-center gap-3">
+                        <i class="fas fa-play-circle"></i> ចាប់ផ្ដើមតេស្ត
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <div class="flex items-center gap-3">
+                    <button onclick="quizManager.quit()" class="text-gray-400 hover:text-red-500"><i class="fas fa-times-circle text-2xl"></i></button>
+                    <div class="font-bold">
+                        <span id="current-question-num" class="text-blue-600 text-xl">1</span>/30
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm border">
+                    <i class="fas fa-notes-medical text-red-500"></i>
+                    <span id="score-display" class="font-bold">0</span>
+                </div>
+            </div>
+
+            <div class="w-full bg-gray-200 rounded-full h-2 mb-8">
+                <div id="progress-bar" class="bg-blue-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <!-- Power-ups -->
+            <div class="flex justify-center gap-3 mb-8">
+                <button onclick="quizManager.usePowerUp('translateQ')" id="btn-power-tq" class="power-up bg-white p-3 rounded-2xl border shadow-sm flex flex-col items-center gap-1 w-24">
+                    <i class="fas fa-language text-blue-500"></i>
+                    <span class="text-[10px] font-bold">បកសំណួរ</span>
+                </button>
+                <button onclick="quizManager.usePowerUp('fiftyFifty')" id="btn-power-50" class="power-up bg-white p-3 rounded-2xl border shadow-sm flex flex-col items-center gap-1 w-24">
+                    <i class="fas fa-dice text-orange-500"></i>
+                    <span class="text-[10px] font-bold">កាត់ ៥០/៥០</span>
+                </button>
+                <button onclick="quizManager.usePowerUp('translateChoices')" id="btn-power-tc" class="power-up bg-white p-3 rounded-2xl border shadow-sm flex flex-col items-center gap-1 w-24">
+                    <i class="fas fa-spell-check text-green-500"></i>
+                    <span class="text-[10px] font-bold">បកចម្លើយ</span>
+                </button>
+            </div>
+
+            <!-- Question Card -->
+            <div id="question-card" class="glass-card p-6 md:p-8 mb-6 relative overflow-hidden border border-white">
+                <div class="flex justify-between items-start mb-4">
+                    <span id="category-badge" class="bg-red-50 text-red-600 text-[10px] px-3 py-1 rounded-full uppercase font-bold tracking-wider border border-red-100">ពាក្យសព្ទ</span>
+                    <button onclick="quizManager.playAudio()" class="text-blue-500 hover:scale-110 transition-transform">
+                        <i class="fas fa-volume-up text-3xl"></i>
+                    </button>
+                </div>
+                
+                <div id="reading-content" class="hidden bg-red-50 p-5 rounded-2xl mb-6 text-sm md:text-base korean leading-relaxed border-l-4 border-red-400"></div>
+
+                <h3 id="question-text" class="text-xl md:text-2xl korean leading-relaxed font-bold mb-3 text-gray-800"></h3>
+                <p id="question-translation" class="text-blue-600 text-sm hidden mb-6 bg-blue-50 p-3 rounded-lg"></p>
+
+                <div id="choices-container" class="grid grid-cols-1 gap-3"></div>
+            </div>
+
+            <!-- Feedback -->
+            <div id="feedback-section" class="hidden animate-pop mb-10">
+                <div id="feedback-alert" class="p-4 rounded-2xl flex items-center gap-4 mb-4">
+                    <i id="feedback-icon" class="fas text-2xl"></i>
+                    <span id="feedback-msg" class="font-bold"></span>
+                </div>
+                
+                <div class="glass-card p-6 border border-white">
+                    <h4 class="font-bold text-gray-700 mb-4 flex items-center gap-2">
+                        <i class="fas fa-info-circle text-blue-500"></i> ការពន្យល់ (Explanation)
+                    </h4>
+                    <div id="explanation-content" class="text-sm text-gray-600 space-y-4"></div>
+                    <button onclick="quizManager.next()" class="w-full mt-8 bg-gray-800 text-white py-4 rounded-2xl font-bold hover:bg-black shadow-lg">
+                        សំណួរបន្ទាប់ <i class="fas fa-arrow-right ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden text-center py-10">
+            <div class="glass-card p-10">
+                <i class="fas fa-heartbeat text-6xl text-red-500 mb-6"></i>
+                <h2 class="text-3xl font-bold mb-2">ការសាកល្បងបានបញ្ចប់!</h2>
+                <div class="text-6xl font-black text-blue-600 my-8">
+                    <span id="final-score">0</span>/30
+                </div>
+                <p id="result-msg" class="text-gray-500 mb-10"></p>
+                <div class="flex flex-col md:flex-row gap-4">
+                    <button onclick="location.reload()" class="flex-1 bg-gray-200 text-gray-700 py-4 rounded-2xl font-bold hover:bg-gray-300">ធ្វើម្ដងទៀត</button>
+                    <button onclick="quizManager.reviewMode()" class="flex-1 bg-blue-600 text-white py-4 rounded-2xl font-bold hover:bg-blue-700">ឆែកមើលចម្លើយឡើងវិញ</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const QUESTIONS = [
+            // Vocab & Grammar (1-10)
+            {
+                type: 'vocab',
+                korean: "가: 어디가 아파요?\n나: 어제부터 ______가 아파서 밥을 못 먹겠어요.",
+                khmer: "ក: តើឈឺនៅកន្លែងណា?\nខ: តាំងពីម្សិលមិញមក _______ ឈឺ ទើបញ៉ាំបាយមិនកើត។",
+                choices: ["다리", "배", "어깨", "귀"],
+                choicesKh: ["ជើង", "ពោះ", "ស្មា", "ត្រចៀក"],
+                correct: 1,
+                explanation: "អាការៈ 'ញ៉ាំបាយមិនកើត' (밥을 못 먹다) គឺទាក់ទងនឹងការ 'ឈឺពោះ' (배가 아프다)។",
+                vocab: ["어제 (ម្សិលមិញ)", "밥 (បាយ)", "먹다 (ញ៉ាំ)"]
+            },
+            {
+                type: 'vocab',
+                korean: "가: 눈이 너무 아파요.\n나: 그럼 ______에 가 보세요.",
+                khmer: "ក: ភ្នែកឈឺខ្លាំងណាស់។\nខ: អ៊ីចឹង សូមសាកល្បងទៅ _______ មើលទៅ។",
+                choices: ["내과", "치과", "안과", "이비인후과"],
+                choicesKh: ["ផ្នែកជំងឺទូទៅ", "ផ្នែកធ្មេញ", "ផ្នែកភ្នែក", "ផ្នែកត្រចៀក ច្រមុះ បំពង់ក"],
+                correct: 2,
+                explanation: "នៅពេលឈឺភ្នែក (눈이 아프다) យើងត្រូវទៅ '안과' (ផ្នែកភ្នែក)។",
+                vocab: ["눈 (ភ្នែក)", "아프다 (ឈឺ)", "가 보다 (សាកល្បងទៅ)"]
+            },
+            {
+                type: 'grammar',
+                korean: "가: 열이 많이 나요. 어떻게 할까요?\n나: 열이 ______ 약을 드세요.",
+                khmer: "ក: ក្តៅខ្លួនខ្លាំងណាស់។ តើគួរធ្វើដូចម្តេច?\nខ: ប្រសិនបើ _______ ក្តៅខ្លួន សូមលេបថ្នាំទៅ។",
+                choices: ["나면", "나서", "나고", "나지만"],
+                choicesKh: ["ប្រសិនបើក្តៅខ្លួន", "ដោយសារក្តៅខ្លួន", "ក្តៅខ្លួនហើយ...", "ក្តៅខ្លួនដែរតែ..."],
+                correct: 0,
+                explanation: "ប្រើវេយ្យាករណ៍ -(으)면 សម្រាប់បង្ហាញពីលក្ខខណ្ឌ (ប្រសិនបើក្តៅខ្លួន ត្រូវលេបថ្នាំ)។",
+                vocab: ["열이 나다 (ក្តៅខ្លួន)", "약 (ថ្នាំ)", "먹다/들다 (លេប/ញ៉ាំ)"]
+            },
+            {
+                type: 'vocab',
+                korean: "가: 기침을 많이 해요. 목도 아파요.\n나: 감기에 ______ 것 같아요.",
+                khmer: "ក: ក្អកច្រើនណាស់។ ឈឺបំពង់កទៀត។\nខ: ដូចជា _______ ផ្តាសាយហើយ។",
+                choices: ["걸린", "나온", "아픈", "걸은"],
+                choicesKh: ["ឆ្លង/កើត (ផ្តាសាយ)", "ចេញ", "ឈឺ", "ដើរ"],
+                correct: 0,
+                explanation: "កន្សោមពាក្យ 'ផ្តាសាយ' គឺប្រើ '감기에 걸리다'។",
+                vocab: ["기침 (ក្អក)", "목 (ក/បំពង់ក)", "감기 (ផ្តាសាយ)"]
+            },
+            {
+                type: 'grammar',
+                korean: "가: 약은 언제 먹어요?\n나: 밥을 ______ 30분에 드세요.",
+                khmer: "ក: តើលេបថ្នាំនៅពេលណា?\nខ: លេបវានៅ ៣០ នាទី _______ ញ៉ាំបាយ។",
+                choices: ["먹고", "먹은", "먹으러", "먹은 후에"],
+                choicesKh: ["ញ៉ាំហើយ...", "ដែលបានញ៉ាំ", "ដើម្បីញ៉ាំ", "បន្ទាប់ពីញ៉ាំ"],
+                correct: 3,
+                explanation: "ការលេបថ្នាំជាទូទៅគឺធ្វើឡើង 'បន្ទាប់ពីញ៉ាំបាយ' (식후/먹은 후에)។",
+                vocab: ["언제 (ពេលណា)", "후 (ក្រោយ/បន្ទាប់ពី)"]
+            },
+            {
+                type: 'vocab',
+                korean: "귀가 아파서 ______에 갔어요.",
+                khmer: "ឈឺត្រចៀក ទើបទៅ _______។",
+                choices: ["치과", "이비인후과", "소아과", "안과"],
+                choicesKh: ["ផ្នែកធ្មេញ", "ផ្នែកត្រចៀក ច្រមុះ បំពង់ក", "ផ្នែកកុមារ", "ផ្នែកភ្នែក"],
+                correct: 1,
+                explanation: "ឈឺត្រចៀក (귀) ត្រូវទៅ 이비인후과។",
+                vocab: ["귀 (ត្រចៀក)"]
+            },
+            {
+                type: 'grammar',
+                korean: "가: 머리가 너무 아파요.\n나: 머리가 아프면 집에서 좀 ______.",
+                khmer: "ក: ឈឺក្បាលខ្លាំងណាស់។\nខ: ប្រសិនបើឈឺក្បាល សូម _______ នៅផ្ទះបន្តិចទៅ។",
+                choices: ["쉬세요", "쉬지 마세요", "쉬고 싶어요", "쉬러 가요"],
+                choicesKh: ["សូមសម្រាក", "កុំសម្រាក", "ចង់សម្រាក", "ទៅដើម្បីសម្រាក"],
+                correct: 0,
+                explanation: "ប្រើ -(으)세요 ដើម្បីផ្តល់ដំបូន្មាន ឬសំណូមពរដោយគួរសម។",
+                vocab: ["머리 (ក្បាល)", "좀 (បន្តិច)", "쉬다 (សម្រាក)"]
+            },
+            {
+                type: 'vocab',
+                korean: "가: 아이가 아파요. 어디로 갈까요?\n나: ______로 가 보세요.",
+                khmer: "ក: កូនឈឺ។ តើគួរទៅកន្លែងណា?\nខ: សាកល្បងទៅ _______ មើលទៅ។",
+                choices: ["내과", "안과", "소아과", "약국"],
+                choicesKh: ["ផ្នែកជំងឺទូទៅ", "ផ្នែកភ្នែក", "ផ្នែកកុមារ", "ឱសថស្ថាន"],
+                correct: 2,
+                explanation: "ក្មេង (아이) ឈឺ ត្រូវទៅ '소아과' (ផ្នែកកុមារ)។",
+                vocab: ["아이 (កុមារ/កូន)"]
+            },
+            {
+                type: 'grammar',
+                korean: "가: 배탈이 났어요. 어떻게 하죠?\n나: 오늘은 찬 음식을 ______.",
+                khmer: "ក: រាក/ឈឺពោះហើយ។ តើធ្វើម៉េចទៅ?\nខ: ថ្ងៃនេះ _______ អាហារត្រជាក់ៗអី។",
+                choices: ["먹으세요", "먹지 마세요", "먹고 싶어요", "먹을까요"],
+                choicesKh: ["សូមញ៉ាំ", "កុំញ៉ាំ", "ចង់ញ៉ាំ", "ញ៉ាំទេ?"],
+                correct: 1,
+                explanation: "ប្រើ -지 마세요 (កុំ...) សម្រាប់ហាមប្រាម ឬផ្តល់ដំបូន្មានមិនឱ្យធ្វើអ្វីមួយ។",
+                vocab: ["배탈 (រាក/ឈឺពោះ)", "찬 음식 (អាហារត្រជាក់)"]
+            },
+            {
+                type: 'vocab',
+                korean: "약국에서 약을 팔고 상담해 주는 사람은 ______입니다.",
+                khmer: "អ្នកដែលលក់ថ្នាំ និងផ្តល់ប្រឹក្សានៅឱសថស្ថាន គឺជា _______។",
+                choices: ["의사", "간호사", "약사", "선생님"],
+                choicesKh: ["គ្រូពេទ្យ", "គិលានុបដ្ឋាយិកា", "ឱសថការី", "គ្រូបង្រៀន"],
+                correct: 2,
+                explanation: "អ្នកលក់ថ្នាំនៅឱសថស្ថាន (약국) ហៅថា '약사' (ឱសថការី)។",
+                vocab: ["팔다 (លក់)", "상담 (ការពិគ្រោះ)"]
+            },
+
+            // Reading (11-25)
+            {
+                type: 'reading',
+                korean: "질문에 답하십시오.",
+                reading: "투안 씨는 어제 회사에서 일을 많이 했습니다. 그래서 오늘 머리가 아프고 열이 납니다. 투안 씨는 오늘 약국에 가서 감기약을 샀습니다. 그리고 집에서 쉬고 있습니다.",
+                khmer: "តើហេតុអ្វីបានជាទូអាន់ឈឺ?",
+                choices: ["일을 많이 해서", "밥을 많이 먹어서", "운동을 많이 해서", "잠을 많이 자서"],
+                choicesKh: ["ដោយសារធ្វើការច្រើន", "ដោយសារញ៉ាំបាយច្រើន", "ដោយសារហាត់ប្រាណច្រើន", "ដោយសារគេងច្រើន"],
+                correct: 0,
+                explanation: "អត្ថបទបញ្ជាក់ថា '어제 회사에서 일을 많이 했습니다. 그래서...'។",
+                vocab: ["일 (ការងារ)", "그래서 (ដូច្នេះ)"]
+            },
+            {
+                type: 'reading',
+                korean: "투안 씨는 오늘 어디에 갔습니까?",
+                reading: "(អត្ថបទខាងលើ)",
+                choices: ["병원", "약국", "회사", "공원"],
+                choicesKh: ["មន្ទីរពេទ្យ", "ឱសថស្ថាន", "ក្រុមហ៊ុន", "សួនច្បារ"],
+                correct: 1,
+                explanation: "ក្នុងអត្ថបទនិយាយថា '오늘 약국에 가서...'។",
+                vocab: ["오늘 (ថ្ងៃនេះ)"]
+            },
+            {
+                type: 'reading',
+                korean: "내용과 같은 것을 고르십시오.",
+                reading: "저는 배가 아파서 병원에 갔습니다. 의사 선생님이 '배탈이 났습니다. 약을 드시고 오늘은 밥을 먹지 마세요. 죽을 드세요'라고 말했습니다.",
+                choices: ["저는 머리가 아픕니다.", "저는 오늘 밥을 먹어야 합니다.", "저는 오늘 죽을 먹어야 합니다.", "저는 병원에 안 갔습니다."],
+                choicesKh: ["ខ្ញុំឈឺក្បាល។", "ខ្ញុំត្រូវតែញ៉ាំបាយនៅថ្ងៃនេះ។", "ខ្ញុំត្រូវតែញ៉ាំបបរនៅថ្ងៃនេះ។", "ខ្ញុំមិនបានទៅពេទ្យទេ។"],
+                correct: 2,
+                explanation: "ពេទ្យប្រាប់ថា កុំញ៉ាំបាយ (밥을 먹지 마세요) តែឱ្យញ៉ាំបបរ (죽을 드세요)។",
+                vocab: ["죽 (បបរ)", "말하다 (និយាយ)"]
+            },
+            {
+                type: 'reading',
+                korean: "의사 선생님은 무엇을 하지 말라고 했습니까?",
+                reading: "(អត្ថបទខាងលើ)",
+                choices: ["약 먹기", "밥 먹기", "죽 먹기", "병원 가기"],
+                choicesKh: ["លេបថ្នាំ", "ញ៉ាំបាយ", "ញ៉ាំបបរ", "ទៅពេទ្យ"],
+                correct: 1,
+                explanation: "ពេទ្យហាមថា '밥을 먹지 마세요' (កុំញ៉ាំបាយ)។",
+                vocab: []
+            },
+            {
+                type: 'reading',
+                korean: "빈칸에 들어갈 알맞은 말은?",
+                reading: "흐엉 씨는 감기에 걸렸습니다. 콧물이 많이 나고 목도 아픕니다. 흐엉 씨는 병원에서 ______을 받고 약국에 갔습니다.",
+                choices: ["상담", "진료", "전화", "선물"],
+                choicesKh: ["ការពិគ្រោះ", "ការពិនិត្យព្យាបាល", "ទូរស័ព្ទ", "កាដូ"],
+                correct: 1,
+                explanation: "នៅមន្ទីរពេទ្យ យើងត្រូវទទួល '진료' (ការពិនិត្យព្យាបាល) ពីគ្រូពេទ្យ។",
+                vocab: ["콧물 (ហៀរសំបោរ)", "받다 (ទទួល)"]
+            },
+            {
+                type: 'reading',
+                korean: "이 사람은 왜 약국에 가야 합니까?",
+                reading: "가: 리사 씨, 얼굴이 안 좋아요. 어디가 아파요?\n나: 어제부터 기침을 많이 해요. 목도 너무 아파요.\n가: 그럼 빨리 병원에 가 보세요. 약국에 가서 약도 사세요.",
+                choices: ["기침을 해서", "다리가 아파서", "배가 아파서", "눈이 아파서"],
+                choicesKh: ["ដោយសារក្អក", "ដោយសារឈឺជើង", "ដោយសារឈឺពោះ", "ដោយសារឈឺភ្នែក"],
+                correct: 0,
+                explanation: "រីសា និយាយថា '기침을 많이 해요' (ក្អកច្រើន)។",
+                vocab: ["얼굴 (មុខ/ទឹកមុខ)", "빨리 (លឿន)"]
+            },
+            {
+                type: 'reading',
+                korean: "리사 씨는 언제부터 아팠습니까?",
+                reading: "(អត្ថបទខាងលើ)",
+                choices: ["오늘부터", "아까부터", "어제부터", "지금부터"],
+                choicesKh: ["តាំងពីថ្ងៃនេះ", "តាំងពីមុននេះបន្តិច", "តាំងពីម្សិលមិញ", "តាំងពីឥឡូវ"],
+                correct: 2,
+                explanation: "រីសា និយាយថា '어제부터...' (តាំងពីម្សិលមិញ)។",
+                vocab: ["~부터 (តាំងពី)"]
+            },
+            {
+                type: 'reading',
+                korean: "다음을 읽고 맞는 것을 고르십시오.",
+                reading: "병원 안내\n- 평일: 오전 9시 ~ 오후 6시\n- 토요일: 오전 9시 ~ 오후 1시\n- 일요일, 공휴일: 휴진",
+                choices: ["토요일 오후 3시에 진료를 받을 수 있습니다.", "일요일에 병원에 갈 수 있습니다.", "평일 오후 5시에 병원에 갈 수 있습니다.", "토요일 오전 8시에 병원이 문을 엽니다."],
+                choicesKh: ["អាចពិនិត្យបាននៅសៅរ៍ ម៉ោង ៣ រសៀល។", "អាចទៅពេទ្យបាននៅថ្ងៃអាទិត្យ។", "អាចទៅពេទ្យបាននៅថ្ងៃធម្មតា ម៉ោង ៥ ល្ងាច។", "ពេទ្យបើកទ្វារនៅសៅរ៍ ម៉ោង ៨ ព្រឹក។"],
+                correct: 2,
+                explanation: "ថ្ងៃធម្មតា (평일) បើកដល់ម៉ោង ៦ ល្ងាច ដូច្នេះម៉ោង ៥ អាចទៅបាន។",
+                vocab: ["평일 (ថ្ងៃធម្មតា)", "공휴일 (ថ្ងៃឈប់សម្រាកបុណ្យ)", "휴진 (ឈប់ពិនិត្យ)"]
+            },
+            {
+                type: 'reading',
+                korean: "토요일에는 몇 시까지 병원에 가야 합니까?",
+                reading: "(អត្ថបទខាងលើ)",
+                choices: ["오전 9시", "오후 1시", "오후 6시", "오전 1시"],
+                choicesKh: ["៩ ព្រឹក", "១ រសៀល", "៦ ល្ងាច", "១ ព្រឹក"],
+                correct: 1,
+                explanation: "ក្នុងតារាងសរសេរថា '토요일: ... 오후 1시'។",
+                vocab: ["~까지 (រហូតដល់)"]
+            },
+            {
+                type: 'reading',
+                korean: "이 약은 하루에 몇 번 먹습니까?",
+                reading: "약 봉투\n- 용법: 하루 3회, 식후 30분\n- 일분: 3일분",
+                choices: ["한 번", "두 번", "세 번", "네 번"],
+                choicesKh: ["១ ដង", "២ ដង", "៣ ដង", "៤ ដង"],
+                correct: 2,
+                explanation: "ពាក្យ '3회' មានន័យថា ៣ ដងក្នុងមួយថ្ងៃ។",
+                vocab: ["하루 (មួយថ្ងៃ)", "번/회 (ដង)", "봉투 (ស្រោម/ថង់)"]
+            },
+            {
+                type: 'reading',
+                korean: "약은 모두 며칠 동안 먹습니까?",
+                reading: "(អត្ថបទខាងលើ)",
+                choices: ["하루", "이틀", "삼일", "사일"],
+                choicesKh: ["១ ថ្ងៃ", "២ ថ្ងៃ", "៣ ថ្ងៃ", "៤ ថ្ងៃ"],
+                correct: 2,
+                explanation: "ក្នុងស្រោមថ្នាំសរសេរថា '3일분' (សម្រាប់ ៣ ថ្ងៃ)។",
+                vocab: ["며칠 (ប៉ុន្មានថ្ងៃ)", "동안 (អំឡុងពេល)"]
+            },
+            {
+                type: 'reading',
+                korean: "질문에 답하십시오.",
+                reading: "저는 한국어 공부가 재미있습니다. 하지만 어제부터 눈이 따가워서 공부를 못 했습니다. 오늘 안과에 가서 안약을 샀습니다. 이제 눈이 괜찮습니다.",
+                choices: ["이 사람은 한국어를 좋아합니다.", "이 사람은 눈이 아파서 공부를 안 했습니다.", "이 사람은 어제 병원에 갔습니다.", "이 사람은 지금 눈이 아픕니다."],
+                choicesKh: ["អ្នកនេះចូលចិត្តភាសាកូរ៉េ។", "អ្នកនេះមិនបានរៀនទេដោយសារឈឺភ្នែក។", "អ្នកនេះបានទៅពេទ្យកាលពីម្សិលមិញ។", "អ្នកនេះឥឡូវកំពុងឈឺភ្នែក។"],
+                correct: 1,
+                explanation: "អត្ថបទបញ្ជាក់ថា '눈이 따가워서 공부를 못 했습니다'។ (ម្សិលមិញឈឺ តែថ្ងៃនេះទើបទៅពេទ្យ)។",
+                vocab: ["따갑다 (ផ្សា/ក្រហាយ)", "안약 (ថ្នាំបន្តក់ភ្នែក)"]
+            },
+            {
+                type: 'reading',
+                korean: "빈칸에 알맞은 말은?",
+                reading: "약을 ______ 물을 많이 마시세요. 그리고 푹 쉬세요.",
+                choices: ["먹으면", "먹어서", "먹고", "먹지만"],
+                choicesKh: ["ប្រសិនបើលេបថ្នាំ", "ដោយសារលេបថ្នាំ", "លេបថ្នាំហើយ...", "លេបថ្នាំដែរតែ..."],
+                correct: 0,
+                explanation: "ជាការផ្តល់ដំបូន្មានលក្ខខណ្ឌ (ប្រសិនបើលេបថ្នាំ ត្រូវញ៉ាំទឹកឱ្យច្រើន)។",
+                vocab: ["물 (ទឹក)", "푹 (ឱ្យស្កប់/ឱ្យពេញលេញ)"]
+            },
+            {
+                type: 'reading',
+                korean: "어디가 아픕니까? (តើឈឺនៅឯណា?)",
+                reading: "[រូបភាពបង្ហាញពីមនុស្សខ្ទប់ត្រចៀក]",
+                choices: ["머리", "배", "귀", "다리"],
+                choicesKh: ["ក្បាល", "ពោះ", "ត្រចៀក", "ជើង"],
+                correct: 2,
+                explanation: "ខ្ទប់ត្រចៀក គឺឈឺត្រចៀក (귀)។",
+                vocab: []
+            },
+            {
+                type: 'reading',
+                korean: "무엇을 합니까? (តើកំពុងធ្វើអ្វី?)",
+                reading: "[រូបភាពបង្ហាញពីគ្រូពេទ្យកំពុងពិនិត្យអ្នកជំងឺ]",
+                choices: ["요리해요", "공부해요", "진료를 받아요", "운동해요"],
+                choicesKh: ["ធ្វើម្ហូប", "រៀន", "ទទួលការពិនិត្យព្យាបាល", "ហាត់ប្រាណ"],
+                correct: 2,
+                explanation: "រូបភាពគ្រូពេទ្យ និងអ្នកជំងឺ គឺការទទួលការពិនិត្យព្យាបាល (진료)។",
+                vocab: []
+            },
+
+            // Culture (26-30)
+            {
+                type: 'culture',
+                korean: "한국에서 늦은 밤이나 공휴일에 갑자기 아프면 어디에 가야 합니까?",
+                khmer: "នៅកូរ៉េ ប្រសិនបើឈឺភ្លាមៗនៅពេលយប់ជ្រៅ ឬថ្ងៃបុណ្យ តើត្រូវទៅកន្លែងណា?",
+                choices: ["학교", "응급실", "은행", "우체국"],
+                choicesKh: ["សាលារៀន", "បន្ទប់សង្គ្រោះបន្ទាន់ (ER)", "ធនាគារ", "ប្រៃសណីយ៍"],
+                correct: 1,
+                explanation: "응급실 (ER) បើក ២៤ ម៉ោងសម្រាប់ករណីសង្គ្រោះបន្ទាន់។",
+                vocab: ["갑자기 (ភ្លាមៗ)", "응급실 (បន្ទប់សង្គ្រោះបន្ទាន់)"]
+            },
+            {
+                type: 'culture',
+                korean: "한국의 약국에 대한 설명으로 맞는 것은?",
+                khmer: "តើការពិពណ៌នាអំពីឱសថស្ថាននៅកូរ៉េមួយណាដែលត្រឹមត្រូវ?",
+                choices: ["편의점에서도 간단한 약을 살 수 있습니다.", "약국은 항상 공짜입니다.", "약을 사려면 항상 의사의 처방전이 필요 없습니다.", "약국은 밤 12시에 문을 엽니다."],
+                choicesKh: ["យើងអាចទិញថ្នាំសាមញ្ញៗមួយចំនួននៅហាងទំនិញ (Convenience store) បាន។", "ឱសថស្ថានគឺហ្វ្រីរហូត។", "មិនបាច់មានវេជ្ជបញ្ជាក៏អាចទិញថ្នាំបានគ្រប់ប្រភេទដែរ។", "ឱសថស្ថានបើកទ្វារនៅម៉ោង ១២ យប់។"],
+                correct: 0,
+                explanation: "ថ្នាំសាមញ្ញៗដូចជា ថ្នាំបញ្ចុះកម្តៅ ថ្នាំរំលាយអាហារ អាចទិញបាននៅ '편의점' (Convenience store)។",
+                vocab: ["편의점 (ហាងទំនិញ ២៤ ម៉ោង)", "간단하다 (សាមញ្ញ/ងាយៗ)"]
+            },
+            {
+                type: 'culture',
+                korean: "감기에 걸렸을 때 한국 사람들이 자주 마시는 차는?",
+                khmer: "តើតែអ្វីដែលជនជាតិកូរ៉េនិយមញ៉ាំនៅពេលផ្តាសាយ?",
+                choices: ["콜라", "생강차나 유자차", "커피", "우유"],
+                choicesKh: ["កូកា", "តែខ្ញី ឬតែយូចា", "កាហ្វេ", "ទឹកដោះគោ"],
+                correct: 1,
+                explanation: "តែខ្ញី (생강차) និងតែយូចា (유자차) ជួយឱ្យកក់ក្តៅ និងបាត់ឈឺក។",
+                vocab: ["생강 (ខ្ញី)", "유자 (ផ្លែយូចា/ក្រូចកូរ៉េ)"]
+            },
+            {
+                type: 'culture',
+                korean: "한국에서 병원에 갈 때 꼭 가져가야 하는 것은?",
+                khmer: "តើអ្វីដែលអ្នកត្រូវតែយកទៅជាមួយនៅពេលទៅមន្ទីរពេទ្យនៅកូរ៉េ?",
+                choices: ["신분증이나 건강보험증", "선물", "꽃", "책"],
+                choicesKh: ["អត្តសញ្ញាណប័ណ្ណ ឬប័ណ្ណធានារ៉ាប់រងសុខភាព", "កាដូ", "ផ្កា", "សៀវភៅ"],
+                correct: 0,
+                explanation: "ដើម្បីទទួលបានការបញ្ចុះតម្លៃធានារ៉ាប់រង អ្នកត្រូវមាន '신분증' (អត្តសញ្ញាណប័ណ្ណ) ឬ '건강보험증'។",
+                vocab: ["신분증 (អត្តសញ្ញាណប័ណ្ណ)", "건강보험 (ធានារ៉ាប់រងសុខភាព)"]
+            },
+            {
+                type: 'culture',
+                korean: "배가 아플 때 가는 병원은 어디입니까?",
+                khmer: "តើបន្ទីរពេទ្យណាដែលអ្នកត្រូវទៅនៅពេលឈឺពោះ ឬរំលាយអាហារមិនល្អ?",
+                choices: ["내과", "안과", "성형외과", "정형외과"],
+                choicesKh: ["ផ្នែកជំងឺទូទៅ (Internal Medicine)", "ផ្នែកភ្នែក", "ផ្នែកកែសម្ផស្ស", "ផ្នែកឆ្អឹង"],
+                correct: 0,
+                explanation: "អាការៈឈឺពោះ ឬផ្តាសាយ គឺត្រូវទៅ '내과' (ផ្នែកជំងឺទូទៅ)។",
+                vocab: ["내과 (ផ្នែកជំងឺទូទៅ)"]
+            }
+        ];
+
+        const quizManager = {
+            currentIndex: 0,
+            score: 0,
+            userAnswers: [],
+            isAnswered: false,
+            powerUps: { translateQ: false, fiftyFifty: false, translateChoices: false },
+
+            start() {
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+                this.userAnswers = new Array(QUESTIONS.length).fill(null);
+                this.renderQuestion();
+            },
+
+            renderQuestion() {
+                this.isAnswered = false;
+                const q = QUESTIONS[this.currentIndex];
+                
+                document.getElementById('current-question-num').innerText = this.currentIndex + 1;
+                document.getElementById('progress-bar').style.width = ((this.currentIndex + 1) / QUESTIONS.length * 100) + '%';
+                document.getElementById('question-text').innerText = q.korean;
+                document.getElementById('question-translation').innerText = q.khmer;
+                document.getElementById('question-translation').classList.add('hidden');
+                
+                const badges = { vocab: 'ពាក្យសព្ទ', grammar: 'វេយ្យាករណ៍', reading: 'ការអានយល់ន័យ', culture: 'វប្បធម៌កូរ៉េ' };
+                document.getElementById('category-badge').innerText = badges[q.type];
+
+                const readingEl = document.getElementById('reading-content');
+                if (q.reading && q.reading.trim() !== "") {
+                    readingEl.innerText = q.reading;
+                    readingEl.classList.remove('hidden');
+                } else {
+                    readingEl.classList.add('hidden');
+                }
+
+                const container = document.getElementById('choices-container');
+                container.innerHTML = '';
+                q.choices.forEach((choice, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'choice-btn w-full p-4 rounded-2xl text-left korean flex flex-col gap-1 bg-white shadow-sm border-2 border-gray-100';
+                    btn.innerHTML = `
+                        <span class="font-bold text-gray-700">${index + 1}. ${choice}</span>
+                        <span class="khmer-choice text-xs text-blue-500 hidden font-medium">${q.choicesKh[index]}</span>
+                    `;
+                    btn.onclick = () => this.checkAnswer(index);
+                    container.appendChild(btn);
+                });
+
+                document.getElementById('feedback-section').classList.add('hidden');
+                this.updatePowerUpUI();
+            },
+
+            updatePowerUpUI() {
+                ['tq', '50', 'tc'].forEach(id => {
+                    const btn = document.getElementById('btn-power-' + id);
+                    btn.disabled = this.isAnswered;
+                });
+            },
+
+            usePowerUp(type) {
+                if (this.isAnswered) return;
+                const q = QUESTIONS[this.currentIndex];
+                
+                if (type === 'translateQ') {
+                    document.getElementById('question-translation').classList.remove('hidden');
+                } else if (type === 'fiftyFifty') {
+                    const btns = document.querySelectorAll('.choice-btn');
+                    let count = 0;
+                    btns.forEach((btn, i) => {
+                        if (i !== q.correct && count < 2) {
+                            btn.style.opacity = '0.3';
+                            btn.disabled = true;
+                            count++;
+                        }
+                    });
+                } else if (type === 'translateChoices') {
+                    document.querySelectorAll('.khmer-choice').forEach(el => el.classList.remove('hidden'));
+                }
+                
+                document.getElementById('btn-power-' + (type === 'translateQ' ? 'tq' : type === 'fiftyFifty' ? '50' : 'tc')).disabled = true;
+            },
+
+            checkAnswer(index) {
+                if (this.isAnswered) return;
+                this.isAnswered = true;
+                const q = QUESTIONS[this.currentIndex];
+                const isCorrect = index === q.correct;
+                this.userAnswers[this.currentIndex] = index;
+                
+                if (isCorrect) {
+                    this.score++;
+                    document.getElementById('score-display').innerText = this.score;
+                }
+
+                this.showFeedback(isCorrect);
+            },
+
+            showFeedback(isCorrect) {
+                const q = QUESTIONS[this.currentIndex];
+                const btns = document.querySelectorAll('.choice-btn');
+                
+                btns.forEach((btn, i) => {
+                    btn.disabled = true;
+                    if (i === q.correct) btn.classList.add('correct');
+                    else if (i === this.userAnswers[this.currentIndex]) btn.classList.add('wrong');
+                });
+
+                const alert = document.getElementById('feedback-alert');
+                const msg = document.getElementById('feedback-msg');
+                const icon = document.getElementById('feedback-icon');
+                
+                if (isCorrect) {
+                    alert.className = 'p-4 rounded-2xl flex items-center gap-4 mb-4 bg-green-100 text-green-700';
+                    msg.innerText = 'ត្រឹមត្រូវ!';
+                    icon.className = 'fas fa-check-circle text-green-600';
+                } else {
+                    alert.className = 'p-4 rounded-2xl flex items-center gap-4 mb-4 bg-red-100 text-red-700';
+                    msg.innerText = 'ខុសហើយ!';
+                    icon.className = 'fas fa-times-circle text-red-600';
+                }
+
+                document.getElementById('question-translation').classList.remove('hidden');
+                document.querySelectorAll('.khmer-choice').forEach(el => el.classList.remove('hidden'));
+
+                const explanationEl = document.getElementById('explanation-content');
+                let vocabHtml = q.vocab && q.vocab.length > 0 ? `
+                    <div class="mt-4 p-4 bg-blue-50 rounded-2xl border border-blue-100">
+                        <p class="text-[10px] font-black text-blue-400 uppercase mb-3 tracking-widest">ពាក្យសព្ទគន្លឹះ:</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            ${q.vocab.map(v => `<div class="text-xs text-gray-600">• ${v}</div>`).join('')}
+                        </div>
+                    </div>
+                ` : '';
+
+                explanationEl.innerHTML = `<p class="text-gray-700 font-medium">${q.explanation}</p>${vocabHtml}`;
+                document.getElementById('feedback-section').classList.remove('hidden');
+                document.getElementById('feedback-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            },
+
+            next() {
+                if (this.currentIndex < QUESTIONS.length - 1) {
+                    this.currentIndex++;
+                    this.renderQuestion();
+                    window.scrollTo(0, 0);
+                } else {
+                    this.showResults();
+                }
+            },
+
+            showResults() {
+                document.getElementById('quiz-screen').classList.add('hidden');
+                document.getElementById('result-screen').classList.remove('hidden');
+                document.getElementById('final-score').innerText = this.score;
+                
+                const ratio = this.score / QUESTIONS.length;
+                let msg = ratio >= 0.8 ? "អស្ចារ្យណាស់! អ្នកពិតជាពូកែមែន។" : (ratio >= 0.5 ? "ល្អបង្គួរ! ព្យាយាមរំលឹកមេរៀនបន្ថែម។" : "ព្យាយាមរៀនពាក្យសព្ទបន្ថែមទៀតណា៎!");
+                document.getElementById('result-msg').innerText = msg;
+            },
+
+            reviewMode() {
+                this.currentIndex = 0;
+                document.getElementById('result-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+                this.renderReviewQuestion();
+            },
+
+            renderReviewQuestion() {
+                this.renderQuestion();
+                this.isAnswered = true;
+                this.showFeedback(this.userAnswers[this.currentIndex] === QUESTIONS[this.currentIndex].correct);
+            },
+
+            playAudio() {
+                const q = QUESTIONS[this.currentIndex];
+                const text = q.korean + (q.reading ? ". " + q.reading : "");
+                const url = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(text)}&tl=ko&client=tw-ob`;
+                const audio = new Audio(url);
+                audio.play().catch(() => {
+                    const msg = new SpeechSynthesisUtterance(text);
+                    msg.lang = 'ko-KR';
+                    window.speechSynthesis.speak(msg);
+                });
+            },
+
+            quit() {
+                if (confirm("ចង់បញ្ចប់ការតេស្តមែនទេ?")) location.reload();
+            }
+        };
+    </script>
+</body>
+</html>
